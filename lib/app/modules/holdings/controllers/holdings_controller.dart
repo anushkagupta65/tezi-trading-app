@@ -42,16 +42,21 @@ class HoldingsController extends GetxController {
     int ltp(String s) => market.ltp(s) ?? 0;
     switch (sortBy.value) {
       case HoldingSort.pnl:
-        list.sort(
-          (a, b) =>
-              b.pnlPaise(ltp(b.symbol)).compareTo(a.pnlPaise(ltp(a.symbol))),
-        );
+        // Symbol tiebreak keeps equal values in a fixed order (Dart's sort
+        // is not stable), so rows do not swap back and forth on each tick.
+        list.sort((a, b) {
+          final c = b
+              .pnlPaise(ltp(b.symbol))
+              .compareTo(a.pnlPaise(ltp(a.symbol)));
+          return c != 0 ? c : a.symbol.compareTo(b.symbol);
+        });
       case HoldingSort.value:
-        list.sort(
-          (a, b) => b
+        list.sort((a, b) {
+          final c = b
               .currentValuePaise(ltp(b.symbol))
-              .compareTo(a.currentValuePaise(ltp(a.symbol))),
-        );
+              .compareTo(a.currentValuePaise(ltp(a.symbol)));
+          return c != 0 ? c : a.symbol.compareTo(b.symbol);
+        });
       case HoldingSort.symbol:
         list.sort((a, b) => a.symbol.compareTo(b.symbol));
     }
