@@ -40,8 +40,10 @@ class PortfolioService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    walletPaise.value = _storage.readWallet() ?? AppConfig.initialWalletPaise;
-    for (final json in _storage.readHoldings()) {
+    final snap = _storage.readPortfolio();
+    final wallet = snap?['walletPaise'];
+    walletPaise.value = wallet is int ? wallet : AppConfig.initialWalletPaise;
+    for (final json in _storage.readList(snap?['holdings'])) {
       try {
         final h = Holding.fromJson(json);
         if (h.quantity > 0 && StockMaster.find(h.symbol) != null) {
@@ -49,7 +51,7 @@ class PortfolioService extends GetxService {
         }
       } catch (_) {}
     }
-    for (final json in _storage.readOrders()) {
+    for (final json in _storage.readList(snap?['orders'])) {
       try {
         orders.add(OrderRecord.fromJson(json));
       } catch (_) {}
@@ -143,8 +145,10 @@ class PortfolioService extends GetxService {
   }
 
   void _persist() {
-    _storage.writeWallet(walletPaise.value);
-    _storage.writeHoldings(holdings.values.map((h) => h.toJson()).toList());
-    _storage.writeOrders(orders.map((o) => o.toJson()).toList());
+    _storage.writePortfolio({
+      'walletPaise': walletPaise.value,
+      'holdings': holdings.values.map((h) => h.toJson()).toList(),
+      'orders': orders.map((o) => o.toJson()).toList(),
+    });
   }
 }
