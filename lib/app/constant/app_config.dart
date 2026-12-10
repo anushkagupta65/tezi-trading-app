@@ -2,7 +2,7 @@
 class AppConfig {
   AppConfig._();
 
-  static const String appName = 'Tijori';
+  static const String appName = 'Tezi';
   static const String tagline = 'Your wealth. Your market.';
 
   /// Initial wallet balance in paise (₹1,00,000).

@@ -41,7 +41,7 @@ class DashboardView extends GetView<DashboardController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'TIJORI',
+                      'TEZI',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         letterSpacing: 2,

@@ -1,4 +1,4 @@
-package com.example.tijori
+package com.example.tezi
 
 import io.flutter.embedding.android.FlutterActivity
 

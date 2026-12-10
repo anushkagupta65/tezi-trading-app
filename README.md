@@ -1,17 +1,25 @@
-# tijori
+# Tezi
 
-A new Flutter project.
+**Your wealth. Your market.**
 
-## Getting Started
+Tezi is a simulated stock trading and portfolio app built with Flutter and GetX
+(feature-first architecture). It runs on a mock real-time market feed with no
+backend.
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- **Watchlists**: create, rename, delete, add/remove stocks, drag to reorder.
+- **Live market**: 10 NSE stocks with live prices; stress mode for 50 ticks/s.
+- **Buy/Sell ticket**: live order value, validation, execution at the current price.
+- **Holdings**: weighted average price, live P&L, sort by P&L, symbol or value.
+- **Dashboard**: portfolio value, P&L, wallet, market movers, recent orders.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Wallet, watchlists, holdings and order history are stored locally and kept
+across restarts. All money is handled as integer paise.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Run
+
+```bash
+flutter pub get
+flutter run
+```

@@ -11,11 +11,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   AppBinding().dependencies();
-  runApp(const TijoriApp());
+  runApp(const TeziApp());
 }
 
-class TijoriApp extends StatelessWidget {
-  const TijoriApp({super.key});
+class TeziApp extends StatelessWidget {
+  const TeziApp({super.key});
 
   @override
   Widget build(BuildContext context) {
