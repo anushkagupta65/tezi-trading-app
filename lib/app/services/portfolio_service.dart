@@ -42,11 +42,15 @@ class PortfolioService extends GetxService {
     super.onInit();
     final snap = _storage.readPortfolio();
     final wallet = snap?['walletPaise'];
-    walletPaise.value = wallet is int ? wallet : AppConfig.initialWalletPaise;
+    walletPaise.value = wallet is int && wallet >= 0
+        ? wallet
+        : AppConfig.initialWalletPaise;
     for (final json in _storage.readList(snap?['holdings'])) {
       try {
         final h = Holding.fromJson(json);
-        if (h.quantity > 0 && StockMaster.find(h.symbol) != null) {
+        if (h.quantity > 0 &&
+            h.investedPaise > 0 &&
+            StockMaster.find(h.symbol) != null) {
           holdings[h.symbol] = h;
         }
       } catch (_) {}
@@ -87,8 +91,21 @@ class PortfolioService extends GetxService {
     if (quantity <= 0) {
       return const OrderResult.failure('Quantity must be at least 1.');
     }
-    final total = price * quantity;
     final existing = holdings[symbol];
+
+    // Bound the quantity before multiplying so price * quantity can never
+    // overflow and slip past the balance check.
+    if (side == OrderSide.buy && quantity > walletPaise.value ~/ price) {
+      return const OrderResult.failure('Insufficient wallet balance.');
+    }
+    if (side == OrderSide.sell && quantity > (existing?.quantity ?? 0)) {
+      return existing == null
+          ? OrderResult.failure('You do not hold any $symbol shares.')
+          : OrderResult.failure(
+              'You can sell at most ${existing.quantity} shares.',
+            );
+    }
+    final total = price * quantity;
 
     if (side == OrderSide.buy) {
       if (total > walletPaise.value) {
@@ -129,7 +146,7 @@ class PortfolioService extends GetxService {
     final now = DateTime.now();
     final order = OrderRecord(
       orderId:
-          'TJR${now.millisecondsSinceEpoch}${(_orderSeq++ % 100).toString().padLeft(2, '0')}',
+          'TZ${now.millisecondsSinceEpoch}${(_orderSeq++ % 100).toString().padLeft(2, '0')}',
       symbol: symbol,
       name: stock.name,
       side: side,
