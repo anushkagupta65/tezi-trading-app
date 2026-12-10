@@ -45,13 +45,14 @@ class HoldingTile extends StatelessWidget {
                                 color: AppColors.navy,
                               ),
                             ),
+                            const SizedBox(height: 3),
                             Text(
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 12,
+                                fontSize: 13,
                               ),
                             ),
                           ],
@@ -62,26 +63,26 @@ class HoldingTile extends StatelessWidget {
                         children: [
                           Text(
                             Money.formatSigned(pnl),
-                            style: TextStyle(
-                              color: AppColors.forChange(pnl),
+                            style: const TextStyle(
+                              color: AppColors.navy,
                               fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                              fontSize: 16,
+                              fontFeatures: [FontFeature.tabularFigures()],
                             ),
                           ),
-                          Text(
-                            Money.formatPercent(h.pnlPercent(ltp)),
-                            style: TextStyle(
-                              color: AppColors.forChange(pnl),
-                              fontSize: 12,
-                            ),
+                          const SizedBox(height: 4),
+                          ChangeText(
+                            changePaise: pnl,
+                            percent: h.pnlPercent(ltp),
+                            showAmount: false,
                           ),
                         ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   const Divider(),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       _Cell('Qty', '${h.quantity}'),
@@ -122,7 +123,7 @@ class _Cell extends StatelessWidget {
             label,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 11,
+              fontSize: 12,
             ),
           ),
           const SizedBox(height: 2),

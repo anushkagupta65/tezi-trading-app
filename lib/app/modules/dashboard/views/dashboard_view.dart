@@ -147,18 +147,12 @@ class DashboardView extends GetView<DashboardController> {
                         key: ValueKey(o.orderId),
                         leading: CircleAvatar(
                           radius: 16,
-                          backgroundColor:
-                              (o.side == OrderSide.buy
-                                      ? AppColors.gain
-                                      : AppColors.loss)
-                                  .withValues(alpha: 0.12),
+                          backgroundColor: AppColors.background,
                           child: Text(
                             o.side == OrderSide.buy ? 'B' : 'S',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: o.side == OrderSide.buy
-                                  ? AppColors.gain
-                                  : AppColors.loss,
+                              color: AppColors.navy,
                             ),
                           ),
                         ),

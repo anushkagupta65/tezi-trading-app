@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../common_widgets/live_price.dart';
 import '../../../core/helpers/money.dart';
 import '../../../services/portfolio_service.dart';
 import '../../../theme/app_colors.dart';
@@ -21,9 +22,6 @@ class PortfolioSummaryCard extends StatelessWidget {
       ),
       child: Obx(() {
         final s = portfolio.summary();
-        final pnlColor = s.pnlPaise > 0
-            ? const Color(0xFF4ADE80)
-            : (s.pnlPaise < 0 ? const Color(0xFFFF8A80) : Colors.white70);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -47,8 +45,8 @@ class PortfolioSummaryCard extends StatelessWidget {
                 _Metric('Invested', Money.format(s.investedPaise)),
                 _Metric(
                   'Total P&L',
-                  '${Money.formatSigned(s.pnlPaise)} (${Money.formatPercent(s.pnlPercent)})',
-                  color: pnlColor,
+                  null,
+                  child: _PnlText(s.pnlPaise, s.pnlPercent),
                 ),
               ],
             ),
@@ -75,9 +73,9 @@ class PortfolioSummaryCard extends StatelessWidget {
 
 class _Metric extends StatelessWidget {
   final String label;
-  final String value;
-  final Color color;
-  const _Metric(this.label, this.value, {this.color = Colors.white});
+  final String? value;
+  final Widget? child;
+  const _Metric(this.label, this.value, {this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -90,16 +88,38 @@ class _Metric extends StatelessWidget {
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
+          child ??
+              Text(
+                value ?? '',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
         ],
+      ),
+    );
+  }
+}
+
+/// P&L on the navy card: white figures with a softly tinted arrow only.
+class _PnlText extends StatelessWidget {
+  final int pnlPaise;
+  final double pnlPercent;
+  const _PnlText(this.pnlPaise, this.pnlPercent);
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: ChangeText(
+        changePaise: pnlPaise,
+        percent: pnlPercent,
+        fontSize: 14,
+        textColor: Colors.white,
       ),
     );
   }

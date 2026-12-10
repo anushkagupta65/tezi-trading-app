@@ -24,7 +24,8 @@ class QuoteBuilder extends StatelessWidget {
   }
 }
 
-/// LTP with change and a brief green/red flash on every tick.
+/// LTP with signed change. Rebuilds in place on every tick with no
+/// background flash or animation; only this widget subscribes to the quote.
 class LivePrice extends StatelessWidget {
   final String symbol;
   final bool showChange;
@@ -35,126 +36,75 @@ class LivePrice extends StatelessWidget {
   Widget build(BuildContext context) {
     return QuoteBuilder(
       symbol: symbol,
-      builder: (context, q) => FlashOnTick(
-        seq: q.seq,
-        direction: q.tickDirection,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              Money.format(q.ltpPaise),
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-                color: AppColors.navy,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
+      builder: (context, q) => Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            Money.format(q.ltpPaise),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              color: AppColors.navy,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
-            if (showChange) ...[
-              const SizedBox(height: 2),
-              ChangeText(changePaise: q.changePaise, percent: q.changePercent),
-            ],
+          ),
+          if (showChange) ...[
+            const SizedBox(height: 4),
+            ChangeText(changePaise: q.changePaise, percent: q.changePercent),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
+/// Minimal movement indicator, e.g. `↑ +₹110.35 (+3.81%)`.
+/// Direction colour is applied to the arrow only; figures stay muted.
 class ChangeText extends StatelessWidget {
   final int changePaise;
   final double percent;
   final double fontSize;
+
+  /// When false, only the percentage is shown (e.g. `↑ +3.81%`).
+  final bool showAmount;
+  final Color textColor;
 
   const ChangeText({
     super.key,
     required this.changePaise,
     required this.percent,
     this.fontSize = 12,
+    this.showAmount = true,
+    this.textColor = AppColors.textSecondary,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.forChange(changePaise);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          changePaise > 0
-              ? Icons.arrow_drop_up
-              : (changePaise < 0 ? Icons.arrow_drop_down : Icons.remove),
-          size: fontSize + 6,
-          color: color,
-        ),
-        Text(
-          '${Money.formatSigned(changePaise)} (${Money.formatPercent(percent)})',
-          style: TextStyle(
-            color: color,
-            fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-            fontFeatures: const [FontFeature.tabularFigures()],
+    final arrow = changePaise > 0 ? '↑' : (changePaise < 0 ? '↓' : '•');
+    final pct = Money.formatPercent(percent);
+    final figures = showAmount
+        ? '${Money.formatSigned(changePaise)} ($pct)'
+        : pct;
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$arrow ',
+            style: TextStyle(
+              color: AppColors.forChange(changePaise),
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Briefly tints its background green/red whenever [seq] changes.
-class FlashOnTick extends StatefulWidget {
-  final int seq;
-  final int direction;
-  final Widget child;
-
-  const FlashOnTick({
-    super.key,
-    required this.seq,
-    required this.direction,
-    required this.child,
-  });
-
-  @override
-  State<FlashOnTick> createState() => _FlashOnTickState();
-}
-
-class _FlashOnTickState extends State<FlashOnTick>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 450),
-    value: 1,
-  );
-
-  @override
-  void didUpdateWidget(covariant FlashOnTick old) {
-    super.didUpdateWidget(old);
-    if (old.seq != widget.seq && widget.direction != 0) {
-      _ctrl.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final base = widget.direction >= 0 ? AppColors.gain : AppColors.loss;
-    return AnimatedBuilder(
-      animation: _ctrl,
-      child: widget.child,
-      builder: (context, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: base.withValues(alpha: 0.18 * (1 - _ctrl.value)),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          child: child,
-        ),
+          TextSpan(text: figures),
+        ],
+      ),
+      maxLines: 1,
+      style: TextStyle(
+        color: textColor,
+        fontSize: fontSize,
+        fontWeight: FontWeight.w500,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
   }
