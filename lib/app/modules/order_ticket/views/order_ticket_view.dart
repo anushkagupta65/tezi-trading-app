@@ -120,6 +120,7 @@ class OrderTicketView extends GetView<OrderTicketController> {
                       _Row(
                         'Available balance',
                         Money.format(controller.portfolio.walletPaise.value),
+                        bold: true,
                       ),
                       const SizedBox(height: 10),
                       _Row(
@@ -130,10 +131,18 @@ class OrderTicketView extends GetView<OrderTicketController> {
                       const Divider(),
                       const SizedBox(height: 10),
                       _Row(
-                        'Projected order value',
+                        'Estimated order value',
                         Money.format(controller.projectedValuePaise),
                         bold: true,
                       ),
+                      if (controller.shortfallPaise > 0) ...[
+                        const SizedBox(height: 10),
+                        _Row(
+                          'Shortfall',
+                          Money.format(controller.shortfallPaise),
+                          color: AppColors.loss,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -187,7 +196,13 @@ class _Row extends StatelessWidget {
   final String label;
   final String value;
   final bool bold;
-  const _Row(this.label, this.value, {this.bold = false});
+  final Color color;
+  const _Row(
+    this.label,
+    this.value, {
+    this.bold = false,
+    this.color = AppColors.navy,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -200,7 +215,7 @@ class _Row extends StatelessWidget {
           style: TextStyle(
             fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
             fontSize: bold ? 17 : 14,
-            color: AppColors.navy,
+            color: color,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

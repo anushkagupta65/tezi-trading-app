@@ -57,7 +57,7 @@ class PortfolioSummaryCard extends StatelessWidget {
               Row(
                 children: [
                   _Metric(
-                    'Wallet balance',
+                    'Available balance',
                     Money.format(portfolio.walletPaise.value),
                   ),
                   _Metric('Holdings', '${portfolio.holdings.length}'),

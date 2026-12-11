@@ -58,6 +58,16 @@ class DashboardView extends GetView<DashboardController> {
                     ),
                   ],
                 ),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'Account',
+                  onPressed: AppPages.openAccount,
+                  icon: const Icon(
+                    Icons.account_circle_outlined,
+                    color: AppColors.navy,
+                    size: 28,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 20),

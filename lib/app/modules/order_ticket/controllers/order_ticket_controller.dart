@@ -52,6 +52,13 @@ class OrderTicketController extends GetxController {
 
   int get projectedValuePaise => (quantity ?? 0) * ltpPaise;
 
+  /// Amount a valid Buy exceeds the wallet by, or 0.
+  int get shortfallPaise {
+    if (side.value != OrderSide.buy || quantity == null) return 0;
+    final gap = projectedValuePaise - portfolio.walletPaise.value;
+    return gap > 0 ? gap : 0;
+  }
+
   int get heldQuantity => portfolio.heldQuantity(stock!.symbol);
 
   /// Live validation; reads reactive state so it updates inside Obx.
@@ -70,7 +77,7 @@ class OrderTicketController extends GetxController {
     }
     if (side.value == OrderSide.buy) {
       if (projectedValuePaise > portfolio.walletPaise.value) {
-        return 'Insufficient balance (need ${Money.format(projectedValuePaise)})';
+        return 'Insufficient balance: need ${Money.format(projectedValuePaise)}, short by ${Money.format(shortfallPaise)}';
       }
     } else {
       final held = heldQuantity;
