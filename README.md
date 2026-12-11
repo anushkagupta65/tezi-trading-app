@@ -11,20 +11,6 @@ holdings and P&L.
 > connect to NSE, BSE or any other exchange, broker or backend. The prices are
 > not real.
 
-## Contents
-
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Tech stack](#tech-stack)
-- [Architecture](#architecture)
-- [Market simulation](#market-simulation)
-- [Trading logic](#trading-logic)
-- [Data persistence](#data-persistence)
-- [Getting started](#getting-started)
-- [Demo information](#demo-information)
-- [APK download](#apk-download)
-- [Walkthrough video](#walkthrough-video)
-
 ## Features
 
 - **Watchlists:** create, rename and delete watchlists; add and remove stocks;
@@ -46,15 +32,18 @@ holdings and P&L.
 
 ## Screenshots
 
-> Screenshots will be added before submission.
+### App Overview
 
 | Dashboard | Market | Watchlist |
-|---|---|---|
-| _Screenshot: Dashboard_ | _Screenshot: Market with stress mode toggle_ | _Screenshot: Watchlist_ |
+|:---:|:---:|:---:|
+| ![Dashboard](assets/screenshots/dashboard.png) | ![Market](assets/screenshots/market.png) | ![Watchlist](assets/screenshots/watchlist.png) |
 
-| Buy/Sell ticket | Holdings | Account |
-|---|---|---|
-| _Screenshot: Order ticket_ | _Screenshot: Holdings_ | _Screenshot: Account_ |
+### Trading & Portfolio
+
+| Buy / Sell | Holdings | Account & Wallet |
+|:---:|:---:|:---:|
+| ![Buy Sell](assets/screenshots/buy_sell.png) | ![Holdings](assets/screenshots/holdings.png) | ![Account](assets/screenshots/account.png) |
+
 
 ## Tech stack
 
@@ -179,7 +168,3 @@ flutter run
 ## APK download
 
 > _APK link: to be added._
-
-## Walkthrough video
-
-> _Video link: to be added._
